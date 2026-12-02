@@ -232,9 +232,15 @@ begin
       using errcode = '22023';
   end if;
 
-  insert into public.bookings (room_id, user_id, title, start_at, end_at, status)
-  values (p_room_id, v_uid, v_clean_title, p_start_at, p_end_at, 'active')
-  returning * into v_row;
+  begin
+    insert into public.bookings (room_id, user_id, title, start_at, end_at, status)
+    values (p_room_id, v_uid, v_clean_title, p_start_at, p_end_at, 'active')
+    returning * into v_row;
+  exception
+    when exclusion_violation then
+      raise exception 'Khung giờ này đã trùng với một lịch đang hoạt động khác.'
+        using errcode = 'PT409';
+  end;
 
   return v_row;
 end;
@@ -278,7 +284,7 @@ begin
 
   if not found then
     raise exception 'Không tìm thấy lịch đặt phòng.'
-      using errcode = 'P0002';
+      using errcode = 'PT404';
   end if;
 
   v_is_admin := public.is_admin();

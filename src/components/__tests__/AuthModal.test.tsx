@@ -123,4 +123,46 @@ describe("AuthModal", () => {
     fireEvent.keyDown(document, { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it("clears previous email and password when closed and reopened (Important #4)", () => {
+    const { rerender } = render(
+      <AuthModal
+        open
+        onClose={vi.fn()}
+        onSignIn={vi.fn()}
+        onSignUp={vi.fn()}
+        onSignedIn={vi.fn()}
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText(/Email/i), {
+      target: { value: "prev-user@student.edu.vn" },
+    });
+    fireEvent.change(screen.getByLabelText(/Mật khẩu/i), {
+      target: { value: "PreviousPass123!" },
+    });
+
+    rerender(
+      <AuthModal
+        open={false}
+        onClose={vi.fn()}
+        onSignIn={vi.fn()}
+        onSignUp={vi.fn()}
+        onSignedIn={vi.fn()}
+      />
+    );
+
+    rerender(
+      <AuthModal
+        open
+        onClose={vi.fn()}
+        onSignIn={vi.fn()}
+        onSignUp={vi.fn()}
+        onSignedIn={vi.fn()}
+      />
+    );
+
+    expect(screen.getByLabelText(/Email/i)).toHaveValue("");
+    expect(screen.getByLabelText(/Mật khẩu/i)).toHaveValue("");
+  });
 });

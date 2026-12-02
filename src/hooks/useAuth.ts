@@ -1,5 +1,5 @@
 import type { User } from "@supabase/supabase-js";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { getSupabaseClient, isSupabaseConfigured } from "../lib/supabase";
 import {
   fetchProfileForUser,
@@ -86,16 +86,19 @@ export function useAuth(): UseAuthResult {
     setProfile(null);
   }, []);
 
-  return {
-    user,
-    profile,
-    role: profile?.role ?? null,
-    isAuthenticated: Boolean(user && profile),
-    isAdmin: profile?.role === "admin",
-    loading,
-    signIn,
-    signUp,
-    signOut,
-    refreshProfile,
-  };
+  return useMemo(
+    () => ({
+      user,
+      profile,
+      role: profile?.role ?? null,
+      isAuthenticated: Boolean(user && profile),
+      isAdmin: profile?.role === "admin",
+      loading,
+      signIn,
+      signUp,
+      signOut,
+      refreshProfile,
+    }),
+    [user, profile, loading, signIn, signUp, signOut, refreshProfile]
+  );
 }

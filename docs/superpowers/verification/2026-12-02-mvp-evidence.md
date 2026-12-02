@@ -12,10 +12,10 @@
 
 | Hạng mục | Lệnh chạy | Kết quả quan sát | Trạng thái |
 |---|---|---|---|
-| Unit & Component Tests | `npm run test` | Chạy sau cùng khi chốt nhánh (cập nhật bên dưới sau final review) | Đang hoàn tất |
-| Linter | `npm run lint` | 0 errors | Đang hoàn tất |
-| TypeScript & Production Build | `npm run build` | `tsc -b && vite build` exit 0 | Đang hoàn tất |
-| Cú pháp DB Contract Script | `node --check scripts/verify-db-contracts.mjs` | Exit 0 (chưa chạy live vì thiếu env Supabase Cloud) | Chờ Supabase Cloud |
+| Unit & Component Tests | `npm run test` | `10 passed (10)`, `37 passed (37)` (đã phủ 5 Review Focus + 4 regression tests từ lượt code review độc lập) | Đạt (Local) |
+| Linter | `npm run lint` | `0 errors` (`oxlint`) | Đạt (Local) |
+| TypeScript & Production Build | `npm run build` | `tsc -b && vite build` exit 0 (`dist/` tạo sạch) | Đạt (Local) |
+| Cú pháp DB Contract Script | `node --check scripts/verify-db-contracts.mjs` | Exit 0 (chưa chạy live vì chưa cấu hình env Supabase Cloud) | Chờ Supabase Cloud |
 
 ## 2. Bảng đối chiếu AC-01 đến AC-15 (Live Supabase Cloud + Vercel)
 

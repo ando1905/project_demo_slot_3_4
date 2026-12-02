@@ -29,10 +29,10 @@ export function mapRpcError(error: unknown): MappedApiError {
   const message = String(raw.message ?? raw.error_description ?? "").trim();
   const lower = message.toLowerCase();
 
-  if (code === "23P01" || raw.status === 409) {
+  if (code === "23P01" || code === "PT409" || raw.status === 409) {
     return {
       status: 409,
-      code: code || "23P01",
+      code: code || "PT409",
       message:
         "Khung giờ này đã trùng với một lịch đang hoạt động khác. Vui lòng chọn khung giờ hoặc phòng khác.",
     };
@@ -87,10 +87,10 @@ export function mapRpcError(error: unknown): MappedApiError {
     };
   }
 
-  if (code === "P0002" || raw.status === 404) {
+  if (code === "P0002" || code === "PT404" || raw.status === 404) {
     return {
       status: 404,
-      code: code || "P0002",
+      code: code || "PT404",
       message: message || "Không tìm thấy dữ liệu yêu cầu.",
     };
   }

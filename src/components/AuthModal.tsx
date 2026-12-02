@@ -13,15 +13,19 @@ interface AuthModalProps {
   onSignedIn: (profile: Profile) => void;
 }
 
-export function AuthModal({
-  open,
+export function AuthModal(props: AuthModalProps) {
+  if (!props.open) return null;
+  return <AuthModalBody {...props} />;
+}
+
+function AuthModalBody({
   initialMode = "signin",
   contextMessage,
   onClose,
   onSignIn,
   onSignUp,
   onSignedIn,
-}: AuthModalProps) {
+}: Omit<AuthModalProps, "open">) {
   const [mode, setMode] = useState<"signin" | "signup">(initialMode);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -31,14 +35,6 @@ export function AuthModal({
   const [confirmationSent, setConfirmationSent] = useState(false);
 
   useEffect(() => {
-    if (!open) return;
-    setMode(initialMode);
-    setErrorMessage("");
-    setConfirmationSent(false);
-  }, [open, initialMode]);
-
-  useEffect(() => {
-    if (!open) return;
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape" && !submitting) {
         onClose();
@@ -46,9 +42,7 @@ export function AuthModal({
     }
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [open, submitting, onClose]);
-
-  if (!open) return null;
+  }, [submitting, onClose]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();

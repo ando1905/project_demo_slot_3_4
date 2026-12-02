@@ -182,6 +182,7 @@ function App() {
   const [isAuthCallback, setIsAuthCallback] = useState(
     () => window.location.pathname === "/auth/callback"
   );
+  const [initialCallbackUrl] = useState(() => window.location.href);
   const [view, setView] = useState<View>(() =>
     window.location.pathname === "/display" ? "display" : "overview"
   );
@@ -246,7 +247,7 @@ function App() {
       setIsAuthCallback(false);
       setView("schedule");
     }, 800);
-  }, [auth]);
+  }, [auth.refreshProfile]);
 
   useLayoutEffect(() => {
     const mm = gsap.matchMedia();
@@ -306,6 +307,7 @@ function App() {
   }, [view]);
 
   function navigateTo(nextView: View, roomFilter = "all") {
+    setIsAuthCallback(false);
     setView(nextView);
     setRoom(roomFilter);
     setNotice("");
@@ -332,8 +334,12 @@ function App() {
   }
 
   function scrollToSection(id: string) {
+    setIsAuthCallback(false);
     if (view !== "overview") {
       setView("overview");
+      if (window.location.pathname !== "/") {
+        window.history.pushState({}, "", "/");
+      }
       setTimeout(() => {
         document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
       }, 60);
@@ -446,6 +452,7 @@ function App() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => {
+                  setIsAuthCallback(false);
                   setSearchQuery(e.target.value);
                   if (view !== "overview") setView("overview");
                 }}
@@ -519,7 +526,7 @@ function App() {
         <div className="rb-container">
           {isAuthCallback && (
             <AuthCallbackView
-              callbackUrl={window.location.href}
+              callbackUrl={initialCallbackUrl}
               onExchange={handleAuthCallbackUrl}
               onSuccess={handleCallbackSuccess}
               onOpenLogin={() => {
@@ -1040,10 +1047,15 @@ function App() {
         onClose={() => {
           setAuthModalOpen(false);
           setAuthContextMessage("");
+          setPendingPrefill(null);
         }}
         onSignIn={auth.signIn}
         onSignUp={auth.signUp}
         onSignedIn={() => {
+          setIsAuthCallback(false);
+          if (window.location.pathname === "/auth/callback") {
+            window.history.replaceState({}, "", "/");
+          }
           setScheduleRefresh((n) => n + 1);
           if (pendingPrefill) {
             setBookingPrefill(pendingPrefill);

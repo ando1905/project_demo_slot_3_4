@@ -191,7 +191,10 @@ async function main() {
         },
       });
       assert.equal(res.status, 409, `${c.label} overlap must return 409, got ${res.status}`);
-      assert.equal(res.body?.code, "23P01");
+      assert.ok(
+        res.body?.code === "PT409" || res.body?.code === "23P01",
+        `Expected PT409 or 23P01, got ${res.body?.code}`
+      );
     }
 
     const adjacent = await rest(cfg, "rpc/create_booking", {

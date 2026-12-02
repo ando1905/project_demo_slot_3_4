@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface AuthCallbackViewProps {
   callbackUrl: string;
@@ -6,6 +6,11 @@ interface AuthCallbackViewProps {
   onSuccess: () => void;
   onOpenLogin: () => void;
 }
+
+const inflightExchanges = new Map<
+  string,
+  Promise<{ ok: boolean; errorMessage?: string }>
+>();
 
 export function AuthCallbackView({
   callbackUrl,
@@ -18,16 +23,31 @@ export function AuthCallbackView({
   );
   const [errorMessage, setErrorMessage] = useState("");
 
+  const onExchangeRef = useRef(onExchange);
+  const onSuccessRef = useRef(onSuccess);
+  useEffect(() => {
+    onExchangeRef.current = onExchange;
+    onSuccessRef.current = onSuccess;
+  });
+
   useEffect(() => {
     let active = true;
-    setStatus("loading");
-    setErrorMessage("");
+    let promise = inflightExchanges.get(callbackUrl);
+    if (!promise) {
+      promise = onExchangeRef.current(callbackUrl);
+      inflightExchanges.set(callbackUrl, promise);
+      void promise.finally(() => {
+        setTimeout(() => {
+          inflightExchanges.delete(callbackUrl);
+        }, 0);
+      });
+    }
 
-    void onExchange(callbackUrl).then((res) => {
+    void promise.then((res) => {
       if (!active) return;
       if (res.ok) {
         setStatus("success");
-        onSuccess();
+        onSuccessRef.current();
       } else {
         setStatus("error");
         setErrorMessage(
@@ -40,7 +60,7 @@ export function AuthCallbackView({
     return () => {
       active = false;
     };
-  }, [callbackUrl, onExchange, onSuccess]);
+  }, [callbackUrl]);
 
   return (
     <section className="rb-callback-card">

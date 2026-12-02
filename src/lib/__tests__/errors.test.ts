@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mapRpcError } from "../errors";
 
 describe("mapRpcError", () => {
-  it("maps PostgreSQL exclusion violation 23P01 to 409 Conflict", () => {
+  it("maps PostgreSQL exclusion violation 23P01 and PostgREST PT409 to 409 Conflict", () => {
     const mapped = mapRpcError({
       code: "23P01",
       message: "conflicting key value violates exclusion constraint",
@@ -10,6 +10,14 @@ describe("mapRpcError", () => {
     expect(mapped.status).toBe(409);
     expect(mapped.code).toBe("23P01");
     expect(mapped.message).toMatch(/trùng/i);
+
+    const mappedPt = mapRpcError({
+      code: "PT409",
+      message: "Khung giờ này đã trùng với một lịch đang hoạt động khác.",
+    });
+    expect(mappedPt.status).toBe(409);
+    expect(mappedPt.code).toBe("PT409");
+    expect(mappedPt.message).toMatch(/trùng/i);
   });
 
   it("maps insufficient privilege 42501 to 403 Forbidden", () => {
@@ -30,12 +38,18 @@ describe("mapRpcError", () => {
     expect(mapped.message).toContain("khung giờ chẵn");
   });
 
-  it("maps no data found P0002 to 404 Not Found", () => {
+  it("maps no data found P0002 and PostgREST PT404 to 404 Not Found", () => {
     const mapped = mapRpcError({
       code: "P0002",
       message: "Không tìm thấy lịch đặt phòng.",
     });
     expect(mapped.status).toBe(404);
+
+    const mappedPt = mapRpcError({
+      code: "PT404",
+      message: "Không tìm thấy lịch đặt phòng.",
+    });
+    expect(mappedPt.status).toBe(404);
   });
 
   it("maps unauthenticated JWT/session errors to 401 Unauthorized", () => {
