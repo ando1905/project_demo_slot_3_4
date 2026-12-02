@@ -1,43 +1,49 @@
-# RoomBook — starter cho slot 3 & 4
+# RoomBook MVP — React + TypeScript + Vite + Supabase Cloud + Vercel
 
-React + TypeScript + Vite. Điểm xuất phát tương tự sinh viên: có web giới thiệu ý tưởng và lịch minh họa; chưa có backend/database/nghiệp vụ đặt phòng.
+Ứng dụng đặt phòng học nhóm cho sinh viên, phát triển trên nền giao diện RoomBook starter với 8 module: Auth 2 vai trò (`student`/`admin`, bật `Confirm email = ON`), Xem lịch trực tiếp (`07:00–21:00`, `Asia/Ho_Chi_Minh`), Đặt phòng qua Modal, Chống trùng & Đồng thời nguyên tử ở PostgreSQL (`EXCLUDE USING gist`), Lịch của tôi, Hủy mềm & Quản lý Admin, Display công khai (`/display`), và cấu hình Deploy Vercel.
 
-## Chạy trên máy
+## 1. Chuẩn bị Supabase Cloud
+
+1. Mở **SQL Editor** trên Supabase Cloud project của nhóm.
+2. Chạy lần lượt:
+   - `supabase/migrations/202612020001_roombook_mvp.sql`
+   - `supabase/seed.sql`
+3. Vào **Authentication → Providers → Email**: bật **Confirm email = ON**.
+4. Vào **Authentication → URL Configuration**:
+   - Thêm `http://localhost:5173/auth/callback`
+   - Sau khi deploy Vercel, thêm `https://<domain-cua-ban>.vercel.app/auth/callback` và cập nhật **Site URL**.
+5. Tạo/xác nhận 3 tài khoản test (`student A`, `student B`, `admin`), và cấp quyền Admin trực tiếp qua SQL:
+   ```sql
+   update public.profiles set role = 'admin' where id = '<ADMIN_AUTH_USER_UUID>';
+   ```
+
+## 2. Chạy trên máy local
+
+Tạo file `.env.local` dựa theo `.env.example` (chỉ dùng `VITE_SUPABASE_URL` và `VITE_SUPABASE_ANON_KEY`, tuyệt đối không commit `.env.local` hay `service_role` key):
 
 ```powershell
-cd D:\FPT\project\project_demo_slot_3_4
 npm install
 npm run dev
 ```
 
-Mở URL Local do Vite in ra. Dùng Node đáp ứng engines của Vite trong node_modules/vite/package.json. Đã có package-lock.json để tái lập dependencies bằng npm ci.
+### Các lệnh kiểm tra
 
-- npm run build: kiểm tra TypeScript, tạo dist.
-- npm run lint: kiểm tra mã nguồn.
-- npm run preview: xem bản build.
+- `npm run test` — chạy bộ unit/component tests (Vitest + React Testing Library).
+- `npm run lint` — kiểm tra lint bằng Oxlint.
+- `npm run build` — kiểm tra TypeScript (`tsc -b`) và build production (`dist/`).
+- `node scripts/verify-db-contracts.mjs` — kiểm thử trực tiếp hợp đồng DB/RLS/RPC/đồng thời trên Supabase Cloud (đọc các biến env test không có prefix `VITE_`, xem `.env.example`).
 
-## Đã có / chưa có
+## 3. Deploy lên Vercel
 
-Đã có: tổng quan, 6 chức năng dự kiến, lịch mẫu 02/12/2026 với 3 phòng và bộ lọc, lộ trình và 5 prompt sao chép, giao diện mobile.
+1. Import repo lên Vercel (hoặc dùng Vercel CLI).
+2. Cấu hình Environment Variables trên Vercel:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY`
+3. File `vercel.json` đã cấu hình SPA rewrite (`/(.*) -> /index.html`) để reload trực tiếp `/display` và `/auth/callback` không bị 404.
+4. Cập nhật `Site URL` và `Redirect URLs` trên Supabase Auth khớp domain Vercel vừa deploy.
 
-Chưa có: đăng nhập, API, database, tạo/hủy lịch, chống trùng, kiểm tra quyền, lưu dữ liệu thật, Skill/Plugin/MCP, CI/CD và hosting. Lịch mẫu xuất hiện sau reload vì là hằng số trong code; đây không phải bằng chứng persistence.
+## 4. Tài liệu thiết kế, kế hoạch & bằng chứng
 
-Nút đặt phòng chỉ giải thích phạm vi bài thực hành. Không cần tài khoản/key/biến môi trường. Font tải từ Google Fonts, có font hệ thống dự phòng.
-
-## Học liệu
-
-1. [Project brief](docs/01-project-brief.md)
-2. [Kịch bản giảng viên](docs/02-teaching-guide.md)
-3. [Prompt từng chặng](docs/03-prompt-playbook.md)
-4. [Mẫu đặc tả slot 3](docs/04-spec-template.md)
-5. [Checklist slot 4](docs/05-verification-checklist.md)
-
-## Cấu trúc
-
-- src/App.tsx: giao diện và tương tác minh họa.
-- src/data.ts: phòng, lịch mẫu, chức năng và prompt.
-- src/App.css: bố cục, responsive, minh họa bằng CSS.
-- src/index.css: kiểu chung.
-- docs/: học liệu; mẫu đặc tả để trống cho lớp làm.
-
-Giữ một bản starter trước khi demo. Bản này chưa là đáp án slot 4. Công nghệ backend/database/xác thực sẽ được giảng viên chốt khi triển khai.
+- Spec đã duyệt: `docs/superpowers/specs/2026-12-02-roombook-mvp-design.md`
+- Kế hoạch triển khai: `docs/superpowers/plans/2026-12-02-roombook-mvp.md`
+- Bảng bằng chứng nghiệm thu: `docs/superpowers/verification/2026-12-02-mvp-evidence.md`
