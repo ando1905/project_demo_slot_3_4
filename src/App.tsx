@@ -1,12 +1,17 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { AuthCallbackView } from "./components/AuthCallbackView";
+import { AuthModal } from "./components/AuthModal";
 import { bookings, features, rooms } from "./data";
+import { useAuth } from "./hooks/useAuth";
+import { handleAuthCallbackUrl } from "./services/authService";
+import type { AppView } from "./types/roombook";
 import "./App.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
-type View = "overview" | "schedule" | "learning";
+type View = AppView;
 
 const IMAGES = {
   hero: "https://lh3.googleusercontent.com/aida-public/AB6AXuAOLWpCFHlZLUoxLjS0zyOxuOeXZxPej026bb4IA6PcAOryU6m2H4kJjM-aT9_KoznVlDY0L3E4Uu9fyXBfC6pQkO6T2i7f4HjA_03j0PxdSIrfqIPDizlJXoi1sl5j8U8DpTZ7c6TMi9Q0wk39D78P-RQtWdCA2CsfKipu1vSD8jttmHfNFh1N3wqG5Vm47tpu0Iaz9kcSH10igi9l0ke6CSgZTBLjy7nLAb0TRNrrXJI_aPFwkSUWIRVejpsnazw",
@@ -190,12 +195,27 @@ function Icon({
 }
 
 function App() {
+  const [isAuthCallback, setIsAuthCallback] = useState(
+    () => window.location.pathname === "/auth/callback"
+  );
   const [view, setView] = useState<View>("overview");
   const [room, setRoom] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [notice, setNotice] = useState("");
   const [activeCardOffset, setActiveCardOffset] = useState(0);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authContextMessage, setAuthContextMessage] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
+  const auth = useAuth();
+
+  const handleCallbackSuccess = useCallback(() => {
+    void auth.refreshProfile();
+    window.history.replaceState({}, "", "/");
+    setTimeout(() => {
+      setIsAuthCallback(false);
+      setView("schedule");
+    }, 800);
+  }, [auth]);
 
   useLayoutEffect(() => {
     const mm = gsap.matchMedia();
@@ -361,21 +381,54 @@ function App() {
             >
               Đặt phòng ngay
             </button>
-            <button
-              type="button"
-              className="rb-avatar-btn"
-              title="RoomBook Team · Dự án lớp học"
-              onClick={() => navigateTo("learning")}
-            >
-              RB
-            </button>
+            {auth.isAuthenticated && auth.profile ? (
+              <div className="rb-user-chip">
+                <span className="rb-user-name">
+                  {auth.profile.full_name}
+                  {auth.isAdmin && <span className="rb-role-badge">Admin</span>}
+                </span>
+                <button
+                  type="button"
+                  className="rb-btn-link"
+                  onClick={() => {
+                    void auth.signOut();
+                  }}
+                >
+                  Đăng xuất
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="rb-btn rb-btn-ghost"
+                onClick={() => {
+                  setAuthContextMessage("");
+                  setAuthModalOpen(true);
+                }}
+              >
+                Đăng nhập
+              </button>
+            )}
           </div>
         </div>
       </header>
 
       <main className="rb-main">
         <div className="rb-container">
-          {view === "overview" && (
+          {isAuthCallback && (
+            <AuthCallbackView
+              callbackUrl={window.location.href}
+              onExchange={handleAuthCallbackUrl}
+              onSuccess={handleCallbackSuccess}
+              onOpenLogin={() => {
+                window.history.replaceState({}, "", "/");
+                setIsAuthCallback(false);
+                setAuthModalOpen(true);
+              }}
+            />
+          )}
+
+          {!isAuthCallback && view === "overview" && (
             <div className="rb-stack">
               {/* 1. Hero Section */}
               <section className="rb-hero">
@@ -955,6 +1008,19 @@ function App() {
           </div>
         </div>
       </footer>
+      <AuthModal
+        open={authModalOpen}
+        contextMessage={authContextMessage}
+        onClose={() => {
+          setAuthModalOpen(false);
+          setAuthContextMessage("");
+        }}
+        onSignIn={auth.signIn}
+        onSignUp={auth.signUp}
+        onSignedIn={() => {
+          setNotice("Đăng nhập thành công.");
+        }}
+      />
     </div>
   );
 }

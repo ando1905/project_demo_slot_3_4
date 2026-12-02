@@ -39,8 +39,10 @@ export function mapRpcError(error: unknown): MappedApiError {
   }
 
   if (
+    code === "EMAIL_NOT_CONFIRMED" ||
     lower.includes("email not confirmed") ||
-    lower.includes("confirm your email")
+    lower.includes("confirm your email") ||
+    lower.includes("xác nhận email")
   ) {
     return {
       status: 401,
@@ -51,6 +53,7 @@ export function mapRpcError(error: unknown): MappedApiError {
   }
 
   if (
+    code === "INVALID_CREDENTIALS" ||
     lower.includes("invalid login credentials") ||
     lower.includes("invalid_credentials")
   ) {
