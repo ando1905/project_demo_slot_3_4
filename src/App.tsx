@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AuthCallbackView } from "./components/AuthCallbackView";
 import { AuthModal } from "./components/AuthModal";
+import { BookingModal } from "./components/BookingModal";
 import { ScheduleView } from "./components/ScheduleView";
 import { features } from "./data";
 import { useAuth } from "./hooks/useAuth";
@@ -191,6 +192,9 @@ function App() {
   const [activeCardOffset, setActiveCardOffset] = useState(0);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authContextMessage, setAuthContextMessage] = useState("");
+  const [bookingModalOpen, setBookingModalOpen] = useState(false);
+  const [bookingPrefill, setBookingPrefill] = useState<BookingPrefill | null>(null);
+  const [pendingPrefill, setPendingPrefill] = useState<BookingPrefill | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const auth = useAuth();
 
@@ -214,11 +218,21 @@ function App() {
     };
   }, [roomsRetryTick]);
 
-  const handleRequestBook = useCallback((prefill: BookingPrefill) => {
-    setNotice(
-      `Đã chọn ${prefill.roomId.toUpperCase()} ngày ${prefill.date} lúc ${String(prefill.startHour).padStart(2, "0")}:00.`
-    );
-  }, []);
+  const handleRequestBook = useCallback(
+    (prefill: BookingPrefill) => {
+      if (!auth.isAuthenticated) {
+        setPendingPrefill(prefill);
+        setAuthContextMessage(
+          `Đăng nhập để đặt phòng lúc ${String(prefill.startHour).padStart(2, "0")}:00 ngày ${prefill.date}.`
+        );
+        setAuthModalOpen(true);
+        return;
+      }
+      setBookingPrefill(prefill);
+      setBookingModalOpen(true);
+    },
+    [auth.isAuthenticated]
+  );
 
   const handleCallbackSuccess = useCallback(() => {
     void auth.refreshProfile();
@@ -931,7 +945,28 @@ function App() {
         onSignUp={auth.signUp}
         onSignedIn={() => {
           setScheduleRefresh((n) => n + 1);
-          setNotice("Đăng nhập thành công.");
+          if (pendingPrefill) {
+            setBookingPrefill(pendingPrefill);
+            setPendingPrefill(null);
+            setView("schedule");
+            setBookingModalOpen(true);
+          } else {
+            setNotice("Đăng nhập thành công.");
+          }
+        }}
+      />
+
+      <BookingModal
+        open={bookingModalOpen}
+        rooms={rooms}
+        prefill={bookingPrefill}
+        onClose={() => {
+          setBookingModalOpen(false);
+          setBookingPrefill(null);
+        }}
+        onCreated={(booking) => {
+          setScheduleRefresh((n) => n + 1);
+          setNotice(`Đặt phòng thành công: "${booking.title}".`);
         }}
       />
     </div>
