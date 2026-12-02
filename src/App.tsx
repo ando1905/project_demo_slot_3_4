@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AuthCallbackView } from "./components/AuthCallbackView";
 import { AuthModal } from "./components/AuthModal";
 import { BookingModal } from "./components/BookingModal";
+import { MyBookingsView } from "./components/MyBookingsView";
 import { ScheduleView } from "./components/ScheduleView";
 import { features } from "./data";
 import { useAuth } from "./hooks/useAuth";
@@ -392,10 +393,10 @@ function App() {
               </button>
               <button
                 type="button"
-                className="rb-nav-link"
-                onClick={() => scrollToSection("bento-features")}
+                className={`rb-nav-link ${view === "my-bookings" ? "active" : ""}`}
+                onClick={() => navigateTo("my-bookings")}
               >
-                Chức năng
+                Lịch của tôi
               </button>
               <button
                 type="button"
@@ -793,6 +794,39 @@ function App() {
               onDismissNotice={() => setNotice("")}
               onRequestBook={handleRequestBook}
             />
+          )}
+
+          {!isAuthCallback && view === "my-bookings" && (
+            auth.isAuthenticated ? (
+              <MyBookingsView
+                rooms={rooms}
+                isAdmin={auth.isAdmin}
+                onBookingChanged={() => setScheduleRefresh((n) => n + 1)}
+              />
+            ) : (
+              <section className="rb-callback-card">
+                <span className="rb-tag">Yêu cầu đăng nhập</span>
+                <h1>Lịch đặt phòng của bạn</h1>
+                <p className="rb-lead">
+                  Vui lòng đăng nhập bằng tài khoản sinh viên (hoặc Admin) để
+                  xem và quản lý các lịch đặt phòng.
+                </p>
+                <div>
+                  <button
+                    type="button"
+                    className="rb-btn rb-btn-navy"
+                    onClick={() => {
+                      setAuthContextMessage(
+                        "Đăng nhập để xem Lịch của tôi và hủy lịch khi kế hoạch thay đổi."
+                      );
+                      setAuthModalOpen(true);
+                    }}
+                  >
+                    Đăng nhập ngay
+                  </button>
+                </div>
+              </section>
+            )
           )}
 
           {!isAuthCallback && view === "learning" && (
