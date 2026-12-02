@@ -1403,3 +1403,108 @@
   font-size: 26px;
   color: var(--navy);
 }
+
+/* Live Schedule Grid (07:00–21:00) & Mobile Sticky Column */
+.rb-schedule-view {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.rb-date-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.rb-date-input {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  border: 1px solid rgba(29, 43, 68, 0.16);
+  background: #ffffff;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rb-table-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: 13.5px;
+  color: var(--slate);
+}
+
+.rb-table-meta strong {
+  color: var(--navy);
+  text-transform: capitalize;
+}
+
+.rb-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rb-table-live {
+  min-width: 1120px;
+}
+
+.rb-sticky-col {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: #ffffff;
+  min-width: 136px;
+  box-shadow: 4px 0 12px -6px rgba(29, 43, 68, 0.14);
+}
+
+.rb-slot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.rb-mine-badge {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: var(--navy);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.rb-empty-slot-btn {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 10px;
+  border: 1px dashed rgba(29, 43, 68, 0.18);
+  background: var(--surface-low);
+  color: var(--navy);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.rb-empty-slot-btn:hover:not(:disabled) {
+  background: #e6f0ff;
+  border-color: var(--navy);
+}
+
+.rb-empty-slot-btn.is-past,
+.rb-empty-slot-btn:disabled {
+  background: transparent;
+  border-style: solid;
+  border-color: transparent;
+  color: var(--slate-muted);
+  cursor: not-allowed;
+  opacity: 0.55;
+}
