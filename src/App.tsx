@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AuthCallbackView } from "./components/AuthCallbackView";
 import { AuthModal } from "./components/AuthModal";
 import { BookingModal } from "./components/BookingModal";
+import { DisplayView } from "./components/DisplayView";
 import { MyBookingsView } from "./components/MyBookingsView";
 import { ScheduleView } from "./components/ScheduleView";
 import { features } from "./data";
@@ -181,7 +182,10 @@ function App() {
   const [isAuthCallback, setIsAuthCallback] = useState(
     () => window.location.pathname === "/auth/callback"
   );
-  const [view, setView] = useState<View>("overview");
+  const [view, setView] = useState<View>(() =>
+    window.location.pathname === "/display" ? "display" : "overview"
+  );
+  const [displayFullscreen, setDisplayFullscreen] = useState(false);
   const [room, setRoom] = useState("all");
   const [selectedDate, setSelectedDate] = useState(() => getTodayVnDate());
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -305,7 +309,26 @@ function App() {
     setView(nextView);
     setRoom(roomFilter);
     setNotice("");
+    if (nextView !== "display") {
+      setDisplayFullscreen(false);
+    }
+    const targetPath = nextView === "display" ? "/display" : "/";
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, "", targetPath);
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function toggleDisplayFullscreen() {
+    setDisplayFullscreen((prev) => {
+      const next = !prev;
+      if (next && document.documentElement.requestFullscreen) {
+        void document.documentElement.requestFullscreen().catch(() => {});
+      } else if (!next && document.fullscreenElement) {
+        void document.exitFullscreen().catch(() => {});
+      }
+      return next;
+    });
   }
 
   function scrollToSection(id: string) {
@@ -359,6 +382,7 @@ function App() {
 
   return (
     <div className="rb-page" ref={rootRef}>
+      {!(view === "display" && displayFullscreen) && (
       <header className="rb-header">
         <div className="rb-container rb-header-inner">
           <div className="rb-header-left">
@@ -397,6 +421,13 @@ function App() {
                 onClick={() => navigateTo("my-bookings")}
               >
                 Lịch của tôi
+              </button>
+              <button
+                type="button"
+                className={`rb-nav-link ${view === "display" ? "active" : ""}`}
+                onClick={() => navigateTo("display")}
+              >
+                Display
               </button>
               <button
                 type="button"
@@ -459,6 +490,30 @@ function App() {
           </div>
         </div>
       </header>
+      )}
+
+      {!(view === "display" && displayFullscreen) && (
+        <nav className="rb-mobile-nav" aria-label="Điều hướng di động">
+          {(
+            [
+              ["overview", "Tổng quan"],
+              ["schedule", "Lịch phòng"],
+              ["my-bookings", "Lịch của tôi"],
+              ["display", "Display"],
+              ["learning", "Lộ trình"],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className={`rb-chip ${view === id ? "active" : ""}`}
+              onClick={() => navigateTo(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+      )}
 
       <main className="rb-main">
         <div className="rb-container">
@@ -829,6 +884,15 @@ function App() {
             )
           )}
 
+          {!isAuthCallback && view === "display" && (
+            <DisplayView
+              rooms={rooms}
+              roomsError={roomsError}
+              isFullscreen={displayFullscreen}
+              onToggleFullscreen={toggleDisplayFullscreen}
+            />
+          )}
+
           {!isAuthCallback && view === "learning" && (
             <div className="rb-stack" style={{ gap: 48 }}>
               <div className="rb-subpage-head js-reveal">
@@ -901,6 +965,7 @@ function App() {
         </div>
       </main>
 
+      {!(view === "display" && displayFullscreen) && (
       <footer className="rb-footer">
         <div className="rb-container">
           <div className="rb-footer-grid">
@@ -968,6 +1033,7 @@ function App() {
           </div>
         </div>
       </footer>
+      )}
       <AuthModal
         open={authModalOpen}
         contextMessage={authContextMessage}
